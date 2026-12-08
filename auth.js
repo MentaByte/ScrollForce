@@ -4,7 +4,7 @@
    ✅ Versión 1.3 - Compatible Safari iOS
    =============================================== */
 
-const SUPABASE_URL = "https://zgatennqbagmyfbpiakr.supabase.co";
+const SUPABASE_URL = "https://calculadora-auth.nabilft.workers.dev";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnYXRlbm5xYmFnbXlmYnBpYWtyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEwMTg3NTEsImV4cCI6MjA4NjU5NDc1MX0.5c_IoL3_PM1zwFsuvblkoCoWbP9-4BSaMcIwSasLprw";
 
 /**
