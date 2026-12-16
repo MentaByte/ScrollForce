@@ -906,6 +906,8 @@
             // Recargar automáticamente cuando el SW active una nueva versión
             navigator.serviceWorker.addEventListener('message', function(event) {
                 if (event.data && event.data.type === 'SW_UPDATED') {
+                    localStorage.setItem('sw_last_updated', new Date().toISOString());
+                    localStorage.setItem('sw_just_updated', 'true');
                     window.location.reload();
                 }
             });

@@ -490,6 +490,24 @@
             </div>
         </div>
 
+        <div class="card">
+            <h2>Información de la App</h2>
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:15px; background:#f8f9fa; border-radius:10px; margin-bottom:12px;">
+                <span style="color:#555; font-size:15px;">Versión instalada</span>
+                <span id="appVersion" style="font-weight:700; color:#667eea; font-size:18px; letter-spacing:1px;">—</span>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:15px; background:#f8f9fa; border-radius:10px; margin-bottom:12px;">
+                <span style="color:#555; font-size:15px;">Última actualización</span>
+                <span id="lastUpdate" style="font-weight:600; color:#666; font-size:14px;">—</span>
+            </div>
+            <div id="updateBadge" style="display:none; background:#e8f5e9; border:1px solid #a5d6a7; border-radius:8px; padding:12px 15px; color:#2e7d32; font-size:14px; text-align:center;">
+                ✅ App actualizada correctamente
+            </div>
+            <div id="swInactive" style="display:none; background:#fff3e0; border:1px solid #ffcc80; border-radius:8px; padding:12px 15px; color:#e65100; font-size:14px; text-align:center;">
+                ⚠️ Service Worker no activo — abre la app desde el ícono instalado
+            </div>
+        </div>
+
         <div class="back-link">
             <a href="./core/">← Volver a la Galería</a>
         </div>
@@ -796,6 +814,52 @@
             }
         });
 
+        // ================================================
+        // VERSIÓN — consulta al Service Worker activo
+        // ================================================
+        function initVersionDisplay() {
+            var versionEl = document.getElementById('appVersion');
+            var lastUpdateEl = document.getElementById('lastUpdate');
+            var updateBadge = document.getElementById('updateBadge');
+            var swInactive = document.getElementById('swInactive');
+
+            // Mostrar fecha guardada de última actualización
+            var savedDate = localStorage.getItem('sw_last_updated');
+            if (savedDate) {
+                lastUpdateEl.textContent = new Date(savedDate).toLocaleString('es', {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+            }
+
+            // Mostrar badge si la app acaba de actualizarse
+            if (localStorage.getItem('sw_just_updated') === 'true') {
+                updateBadge.style.display = 'block';
+                localStorage.removeItem('sw_just_updated');
+            }
+
+            if (!('serviceWorker' in navigator)) {
+                versionEl.textContent = 'N/A';
+                return;
+            }
+
+            if (!navigator.serviceWorker.controller) {
+                swInactive.style.display = 'block';
+                versionEl.textContent = '—';
+                return;
+            }
+
+            // Escuchar respuesta del SW
+            navigator.serviceWorker.addEventListener('message', function(e) {
+                if (e.data && e.data.type === 'SW_VERSION') {
+                    versionEl.textContent = e.data.version;
+                }
+            });
+
+            // Pedir versión al SW
+            navigator.serviceWorker.controller.postMessage({ type: 'GET_VERSION' });
+        }
+
         // Init
         document.addEventListener('DOMContentLoaded', async () => {
             await initDB();
@@ -861,6 +925,7 @@
             }
 
             await renderImageGrid();
+            initVersionDisplay();
         });
     </script>
 </body>
