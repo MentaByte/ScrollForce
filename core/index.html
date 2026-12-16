@@ -182,7 +182,7 @@
             scroll-snap-type: y mandatory;
             display: flex;
             flex-direction: column;
-            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
         }
 
         .gallery-container.horizontal {
@@ -190,6 +190,7 @@
             overflow-x: auto;
             scroll-snap-type: x mandatory;
             flex-direction: row;
+            overscroll-behavior: contain;
         }
 
         .gallery {
@@ -908,6 +909,52 @@
                     window.location.reload();
                 }
             });
+        }
+
+        // ================================================
+        // CONTROL DE SCROLL - Una imagen por deslizado
+        // ================================================
+        var touchStartX = 0;
+        var touchStartY = 0;
+        var isTouchScrolling = false;
+
+        galleryContainer.addEventListener('touchstart', function(e) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            isTouchScrolling = false;
+        }, { passive: true });
+
+        galleryContainer.addEventListener('touchmove', function(e) {
+            isTouchScrolling = true;
+            e.preventDefault();
+        }, { passive: false });
+
+        galleryContainer.addEventListener('touchend', function(e) {
+            if (!isTouchScrolling) return;
+            var deltaX = touchStartX - e.changedTouches[0].clientX;
+            var deltaY = touchStartY - e.changedTouches[0].clientY;
+            var scrollDir = localStorage.getItem('scrollDirection') || 'vertical';
+            var SWIPE_THRESHOLD = 30;
+
+            if (scrollDir === 'horizontal') {
+                if (Math.abs(deltaX) < SWIPE_THRESHOLD) return;
+                scrollOneImage(deltaX > 0 ? 1 : -1);
+            } else {
+                if (Math.abs(deltaY) < SWIPE_THRESHOLD) return;
+                scrollOneImage(deltaY > 0 ? 1 : -1);
+            }
+        });
+
+        function scrollOneImage(direction) {
+            var scrollDir = localStorage.getItem('scrollDirection') || 'vertical';
+            var imageSize = scrollDir === 'horizontal' ? window.innerWidth : window.innerHeight;
+            if (scrollDir === 'horizontal') {
+                var current = Math.round(galleryContainer.scrollLeft / imageSize);
+                galleryContainer.scrollTo({ left: (current + direction) * imageSize, behavior: 'smooth' });
+            } else {
+                var current = Math.round(galleryContainer.scrollTop / imageSize);
+                galleryContainer.scrollTo({ top: (current + direction) * imageSize, behavior: 'smooth' });
+            }
         }
 
         // Events
