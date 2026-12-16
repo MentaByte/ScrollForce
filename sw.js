@@ -1,5 +1,5 @@
 // Cambia este número para forzar actualización en todos los clientes
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const CACHE_NAME = 'scrollforce-' + CACHE_VERSION;
 
 const APP_SHELL = [
