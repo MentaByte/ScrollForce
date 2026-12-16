@@ -201,6 +201,14 @@
 
     var code = getQueryParam("k");
 
+    // Si viene un código de activación, limpiar sesión anterior para garantizar
+    // que se genere un device_id fresco y no haya conflicto con activaciones previas.
+    if (code) {
+      localStorage.removeItem("session_token");
+      localStorage.removeItem("device_id");
+      localStorage.removeItem("last_known_status");
+    }
+
     if (!code) {
       var existingToken = localStorage.getItem("session_token");
       if (existingToken) {
@@ -255,14 +263,20 @@
           var mensajes = {
             invalid_code: "El código no existe o no es válido.",
             revoked: "Este acceso ha sido revocado.",
-            device_mismatch: "Este código ya está activo en otro dispositivo."
+            device_mismatch: "Este código ya está registrado en otro dispositivo. Si eres el dueño, usa el botón de abajo para liberar el dispositivo anterior y activar en este."
           };
-          
+
           document.querySelector('h1').textContent = 'Error de activación';
           document.querySelector('p').textContent = mensajes[result.error] || "Error desconocido.";
-          
+
           messageEl.className = 'error';
-          messageEl.textContent = 'No se pudo activar tu acceso. Contacta al administrador.';
+          if (result.error === 'device_mismatch') {
+            messageEl.innerHTML = '<div style="margin-bottom:10px;">Si ya reseteaste el código en la base de datos, toca el botón para intentar de nuevo con este dispositivo.</div>' +
+              '<button onclick="localStorage.removeItem(\'device_id\');localStorage.removeItem(\'session_token\');localStorage.removeItem(\'last_known_status\');window.location.reload();" ' +
+              'style="width:100%;padding:12px;background:#c33;color:white;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;">🔄 Reintentar activación</button>';
+          } else {
+            messageEl.textContent = 'No se pudo activar tu acceso. Contacta al administrador.';
+          }
         }
       });
     }
