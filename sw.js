@@ -1,5 +1,5 @@
 // Cambia este número para forzar actualización en todos los clientes
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const CACHE_NAME = 'scrollforce-' + CACHE_VERSION;
 
 const APP_SHELL = [
@@ -46,6 +46,13 @@ self.addEventListener('activate', function(event) {
             });
         })
     );
+});
+
+// Responder con la versión cuando algún cliente la solicite
+self.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'GET_VERSION') {
+        event.source.postMessage({ type: 'SW_VERSION', version: CACHE_VERSION });
+    }
 });
 
 // Fetch: network-first para HTML/JS (siempre código fresco), cache-first para imágenes
