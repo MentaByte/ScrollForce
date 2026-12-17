@@ -481,6 +481,18 @@
                     <button class="option-btn" id="scrollHorizontal" data-direction="horizontal">↔️ Horizontal</button>
                 </div>
             </div>
+
+            <div class="opacity-control">
+                <label>Velocidad del Scroll:</label>
+                <div class="slider-container">
+                    <span style="font-size:12px; color:#999; min-width:36px;">Lento</span>
+                    <input type="range" id="scrollSpeedSlider" min="1" max="5" value="3" step="1">
+                    <span style="font-size:12px; color:#999; min-width:40px; text-align:right;">Rápido</span>
+                </div>
+                <div style="text-align:center; margin-top:4px;">
+                    <span id="scrollSpeedLabel" style="font-size:13px; font-weight:600; color:#667eea;">Normal</span>
+                </div>
+            </div>
         </div>
 
         <div class="card">
@@ -544,6 +556,9 @@
         const bgColorWhite = document.getElementById('bgColorWhite');
         const scrollVertical = document.getElementById('scrollVertical');
         const scrollHorizontal = document.getElementById('scrollHorizontal');
+        const scrollSpeedSlider = document.getElementById('scrollSpeedSlider');
+        const scrollSpeedLabel = document.getElementById('scrollSpeedLabel');
+        const SPEED_LABELS = { '1': 'Muy lento', '2': 'Lento', '3': 'Normal', '4': 'Rápido', '5': 'Muy rápido' };
 
         // Init IndexedDB
         function initDB() {
@@ -797,6 +812,12 @@
             scrollVertical.classList.remove('selected');
         });
 
+        scrollSpeedSlider.addEventListener('input', (e) => {
+            const val = e.target.value;
+            localStorage.setItem('scrollSpeed', val);
+            scrollSpeedLabel.textContent = SPEED_LABELS[val] || 'Normal';
+        });
+
         // Restaurar valores por defecto
         resetBtn.addEventListener('click', async () => {
             if (confirm('¿Seguro que quieres eliminar todas las imágenes personalizadas?')) {
@@ -923,6 +944,11 @@
             } else {
                 scrollHorizontal.classList.add('selected');
             }
+
+            // Cargar velocidad del scroll
+            const savedScrollSpeed = localStorage.getItem('scrollSpeed') || '3';
+            scrollSpeedSlider.value = savedScrollSpeed;
+            scrollSpeedLabel.textContent = SPEED_LABELS[savedScrollSpeed] || 'Normal';
 
             await renderImageGrid();
             initVersionDisplay();
