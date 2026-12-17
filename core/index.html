@@ -765,6 +765,7 @@
 
         // Bucle infinito bidireccional
         function loopGallery() {
+            if (isAnimating) return;
             var scrollDirection = localStorage.getItem('scrollDirection') || 'vertical';
             var images = Array.from(gallery.children);
             var imageSize = scrollDirection === 'horizontal' ? window.innerWidth : window.innerHeight;
@@ -917,6 +918,7 @@
         var touchStartX = 0;
         var touchStartY = 0;
         var isTouchScrolling = false;
+        var isAnimating = false;
 
         galleryContainer.addEventListener('touchstart', function(e) {
             touchStartX = e.touches[0].clientX;
@@ -946,11 +948,12 @@
         });
 
         function scrollOneImage(direction) {
+            if (isAnimating) return;
             var scrollDir = localStorage.getItem('scrollDirection') || 'vertical';
             var imageSize = scrollDir === 'horizontal' ? window.innerWidth : window.innerHeight;
             var speedLevel = parseInt(localStorage.getItem('scrollSpeed') || '3');
-            var durations = { 1: 600, 2: 420, 3: 280, 4: 160, 5: 80 };
-            var duration = durations[speedLevel] || 280;
+            var durations = { 1: 700, 2: 450, 3: 250, 4: 130, 5: 50 };
+            var duration = durations[speedLevel] || 250;
 
             var isHorizontal = scrollDir === 'horizontal';
             var start = isHorizontal ? galleryContainer.scrollLeft : galleryContainer.scrollTop;
@@ -958,8 +961,9 @@
             var target = (current + direction) * imageSize;
             var startTime = null;
 
-            // Disable snap during animation so it doesn't override our frame values
+            isAnimating = true;
             galleryContainer.style.scrollSnapType = 'none';
+            galleryContainer.style.overflow = 'hidden';
 
             function easeInOut(t) {
                 return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
@@ -969,7 +973,7 @@
                 if (!startTime) startTime = timestamp;
                 var elapsed = timestamp - startTime;
                 var progress = Math.min(elapsed / duration, 1);
-                var value = start + (target - start) * easeInOut(progress);
+                var value = Math.round(start + (target - start) * easeInOut(progress));
                 if (isHorizontal) {
                     galleryContainer.scrollLeft = value;
                 } else {
@@ -978,10 +982,11 @@
                 if (progress < 1) {
                     requestAnimationFrame(step);
                 } else {
-                    // Snap exactly to target, then re-enable snap
                     if (isHorizontal) galleryContainer.scrollLeft = target;
                     else galleryContainer.scrollTop = target;
+                    galleryContainer.style.overflow = '';
                     galleryContainer.style.scrollSnapType = '';
+                    isAnimating = false;
                 }
             }
 
