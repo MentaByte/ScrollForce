@@ -948,13 +948,34 @@
         function scrollOneImage(direction) {
             var scrollDir = localStorage.getItem('scrollDirection') || 'vertical';
             var imageSize = scrollDir === 'horizontal' ? window.innerWidth : window.innerHeight;
-            if (scrollDir === 'horizontal') {
-                var current = Math.round(galleryContainer.scrollLeft / imageSize);
-                galleryContainer.scrollTo({ left: (current + direction) * imageSize, behavior: 'smooth' });
-            } else {
-                var current = Math.round(galleryContainer.scrollTop / imageSize);
-                galleryContainer.scrollTo({ top: (current + direction) * imageSize, behavior: 'smooth' });
+            var speedLevel = parseInt(localStorage.getItem('scrollSpeed') || '3');
+            var durations = { 1: 600, 2: 420, 3: 280, 4: 160, 5: 80 };
+            var duration = durations[speedLevel] || 280;
+
+            var isHorizontal = scrollDir === 'horizontal';
+            var start = isHorizontal ? galleryContainer.scrollLeft : galleryContainer.scrollTop;
+            var current = Math.round(start / imageSize);
+            var target = (current + direction) * imageSize;
+            var startTime = null;
+
+            function easeInOut(t) {
+                return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
             }
+
+            function step(timestamp) {
+                if (!startTime) startTime = timestamp;
+                var elapsed = timestamp - startTime;
+                var progress = Math.min(elapsed / duration, 1);
+                var value = start + (target - start) * easeInOut(progress);
+                if (isHorizontal) {
+                    galleryContainer.scrollLeft = value;
+                } else {
+                    galleryContainer.scrollTop = value;
+                }
+                if (progress < 1) requestAnimationFrame(step);
+            }
+
+            requestAnimationFrame(step);
         }
 
         // Events
