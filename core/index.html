@@ -958,6 +958,9 @@
             var target = (current + direction) * imageSize;
             var startTime = null;
 
+            // Disable snap during animation so it doesn't override our frame values
+            galleryContainer.style.scrollSnapType = 'none';
+
             function easeInOut(t) {
                 return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
             }
@@ -972,7 +975,14 @@
                 } else {
                     galleryContainer.scrollTop = value;
                 }
-                if (progress < 1) requestAnimationFrame(step);
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    // Snap exactly to target, then re-enable snap
+                    if (isHorizontal) galleryContainer.scrollLeft = target;
+                    else galleryContainer.scrollTop = target;
+                    galleryContainer.style.scrollSnapType = '';
+                }
             }
 
             requestAnimationFrame(step);
